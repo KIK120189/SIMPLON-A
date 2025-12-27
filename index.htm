@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Mot de Passe - Normes ANSSI</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding: 50px; background-color: #f4f4f9; }
+        .card { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { color: #2c3e50; font-size: 1.2rem; margin-top: 0; }
+        .result-container { background: #eef2f7; padding: 15px; border-radius: 4px; margin: 20px 0; word-break: break-all; font-family: monospace; font-size: 1.2rem; text-align: center; border: 1px solid #d1d9e6; }
+        button { width: 100%; padding: 10px; background-color: #0056b3; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+        button:hover { background-color: #004494; }
+        .info { font-size: 0.8rem; color: #666; margin-top: 15px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Générateur Sécurisé (ANSSI)</h2>
+    
+    <div class="result-container" id="password-display">********</div>
+    
+    <button onclick="generatePassword()">Générer un mot de passe</button>
+
+    <div class="info">
+        <strong>Critères appliqués :</strong>
+        <ul>
+            <li>Longueur : 16 caractères</li>
+            <li>Mélange : A-Z, a-z, 0-9, symboles</li>
+            <li>Sécurité : Usage de <i>crypto.getRandomValues</i></li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    function generatePassword() {
+        const length = 16;
+        const charset = {
+            lower: "abcdefghijklmnopqrstuvwxyz",
+            upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            digits: "0123456789",
+            symbols: "!@#$%^&*()-_=+[]{}|;:,.<>?"
+        };
+
+        const allChars = Object.values(charset).join('');
+        let password = "";
+
+        // Utilisation de l'API Crypto pour une génération aléatoire réelle
+        const array = new Uint32Array(length);
+        window.crypto.getRandomValues(array);
+
+        for (let i = 0; i < length; i++) {
+            password += allChars.charAt(array[i] % allChars.length);
+        }
+
+        // Vérification de la conformité (présence de chaque catégorie)
+        const hasLower = /[a-z]/.test(password);
+        const hasUpper = /[A-Z]/.test(password);
+        const hasDigits = /[0-9]/.test(password);
+        const hasSymbols = /[!@#$%^&*()\-=_+[\]{}|;:,.<>?]/.test(password);
+
+        // Si un critère manque, on recommence (récursivité sécurisée)
+        if (hasLower && hasUpper && hasDigits && hasSymbols) {
+            document.getElementById('password-display').innerText = password;
+        } else {
+            generatePassword();
+        }
+    }
+</script>
+
+</body>
+</html>
+
+Points clés de cette implémentation :
